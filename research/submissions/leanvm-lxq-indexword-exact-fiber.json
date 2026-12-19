@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM lxQ exact fiber: 48 address-word entries bind exactly leaf-index bits 8-31, low byte and high bits invisible (formal)",
+  "claim": "Exact fiber for the pinned `lxQ` and `indexWord` in Spec.Guest.Prover at leanVM@1dc254984ed1, the leanXMSS guest path-window address words (`lx_q` in xmssHints). The pinned doc states verbatim: \"Each leanXMSS path window `u` above the first's part of the address words of the nodes `z` below it, `z` from `1` to `lxWindow · u` (`lx_q`): the window's bits of the leaf index `index`, at their place in it, shifted right by `z` (`indexWord`).\" And `indexWord`'s doc: \"`BE_32(v)` where an address's `w3` sits in a hash input's cell `2`: its first two bytes at bytes `6` and `7` of the low limb, its last two at bytes `0` and `1` of the high one; the part of a node's address that `v`'s bits give.\" LxQFrontier.result has exactly three conjuncts, stated strictly over pinned declarations (baseline-only, no candidate definitions in the statement). (1) indexWord fiber: for v, w < 2^32, indexWord v = indexWord w iff v = w, and (indexWord v).c2 = 0; the proof reads the four big-endian bytes back out of the two limbs (bytes 6,7 of limb 0 and bytes 0,1 of limb 1). (2) lxQ fiber: lxQ a = lxQ b iff the three window masks agree, a &&& 65280 = b &&& 65280 (bits 8-15), a &&& 16711680 = b &&& 16711680 (bits 16-23) and a &&& 4278190080 = b &&& 4278190080 (bits 24-31); the first entry of each window block (positions 0, 8, 24) already recovers its mask, since each mask is even and indexWord is injective below 2^32. So lxQ binds exactly leaf-index bits 8-31: the low byte and every bit at or above 2^32 are invisible. (3) Census and sharpness: lxQ index always has exactly 48 entries (windows u = 1, 2, 3 with 8, 16, 24 shifts), every entry is indexWord v for some v < 2^31, the bound is attained up to the mask granularity at indexWord (2^31 - 8388608) for index = 2^32 - 1, lxQ 255 = lxQ 0 and lxQ (2^32) = lxQ 0, while flipping bit 8 or bit 31 changes the entry list (lxQ 256 and lxQ (2^31) differ from lxQ 0).",
+  "novelty": "Rechecked live 2026-12-19 on MuncleUscles/verified-ethereum (GitHub search, open and closed PRs): 'lxQ' 0 total, 'indexWord' 0 total, slug 0 total. Nearest neighbours: merged #636 (Rust lean_xmss_hints equals pinned xmssHints at the old pin; conformance, no lxQ fiber), merged #700 (hints failure envelope at the old pin; no lxQ/indexWord fiber), open #3335 (leanSPHINCS index spelling windows; different scheme and windows, no lxQ), open #3469 (claimHint fiber via lowBytesWord; different hint, no indexWord or lxQ). Differentiator: this is the exact fiber of lxQ itself (bits 8-31 bound, low byte and high bits invisible, 48-entry census with sharp 2^31 bound) together with the indexWord injectivity fiber below 2^32 that the recovery uses, which no neighbour states.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/636",
+      "relationship": "Merged leanXMSS hints conformance (old pin); no lxQ fiber."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/700",
+      "relationship": "Merged hints failure envelope (old pin); no lxQ/indexWord fiber."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3335",
+      "relationship": "Open leanSPHINCS index windows; different scheme, no lxQ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3469",
+      "relationship": "Open claimHint fiber; different hint, no indexWord/lxQ."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Guest/Prover.lean",
+      "relationship": "Pinned lxQ/indexWord definitions imported; docs verbatim quoted."
+    }
+  ],
+  "research_direction": "leanVM guest leanXMSS hints: exact lxQ window fiber and indexWord injectivity",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Wave 2 Spec hunt 2026-12-19 for a different-family ve stock (queue ve #3335 sphincs index, #3434 keccakPlaceLimb, #3435 keyStream; stock ve47 deferredBytes). GitHub search 'lxQ' and 'indexWord' returned 0 open+closed PRs; the pinned docs state the window/address-word layout with no theorem in Spec. Python model of lxQ/indexWord: 1,640,052 checks, 0 bad (48-entry census, fiber iff bits 8-31 on random pairs, low/high invisibility, sharpness witnesses, indexWord injectivity sample). Novelty rechecked live 2026-12-19.",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit 1dc254984ed1ec6e8256bced8fe210871df777e2; formal/Spec/Guest/Prover.lean read directly 2026-12-19.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Guest/Prover.lean",
+        "relationship": "Pinned Lean definitions the theorem is stated and proved over; docs verbatim quoted in the claim.",
+        "title": "leanVM Spec.Guest.Prover, pinned Wave 2"
+      },
+      {
+        "authors": [
+          "busrolana1212"
+        ],
+        "priority_evidence": "Merged PR #636 on verified-ethereum, read live 2026-12-19.",
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/636",
+        "relationship": "Nearest neighbour; xmssHints conformance, no lxQ fiber.",
+        "title": "leanXMSS hints conformance (merged #636)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-lxq-indexword-exact-fiber.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-lxq-indexword-exact-fiber.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean by Gap Hunter (Muse Spark agent) for Lana (busrolana1212); I characterized lxQ as an exact window fiber: 48 entries over windows u = 1,2,3, binding exactly leaf-index bits 8-31 (masks 65280, 16711680, 4278190080), with the low byte and bits at or above 2^32 invisible and bit 8 / bit 31 flips sharp, every entry indexWord v with v < 2^31 and the bound attained at 2^31 - 8388608; plus indexWord injectivity below 2^32 by reading its four big-endian bytes back out of the two limbs. Verified in Python (1,640,052 checks, 0 bad), Lean against the pinned Spec oleans, axioms checked, constant audit clean. Pinned definitions are leanEthereum's; no credited dependency reused.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope. (1) This is the exact fiber/census frontier of lxQ and indexWord themselves: which leaf-index bits the guest's path-window address words bind and which they cannot see. It does not prove xmssHints conformance to the Rust hints (merged #636 at the old pin), guest completeness, or that the guest program's lx_q dispatch consumes these entries correctly. (2) It does not reprove the leanSPHINCS index windows of open #3335 or the claimHint fiber of open #3469. (3) indexWord injectivity is stated below 2^32, where its four big-endian bytes live; above that the bytes wrap modulo 2^32 by construction."
+}
