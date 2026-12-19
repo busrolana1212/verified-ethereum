@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM colGroupOrder exact guard frontier: 108 committed columns, 9 kappa groups, entry length 9 iff no group repeats in stack order (formal)",
+  "claim": "Exact guard frontier for the pinned `colGroupOrder` in Spec.Guest.Prover at leanVM@1dc254984ed1, the `col_group_order` guest hint. Merged #3324 (blockGroupOrder exact guard frontier) states verbatim in its limitations: \"It does not reprove the runGroups/runHeads id-assignment contract of #1794/#2737 or the col_group_order analogue.\" The pinned doc states verbatim: \"The committed columns' groups in stack order, each as `g` to its index, once per group, whose columns are consecutive (`col_group_order`): a group is a maximal run of committed columns, in their order, of one kappa source.\" ColGroupOrderFrontier.result has exactly two conjuncts, stated strictly over pinned declarations (baseline-only, no candidate definitions in the statement), for every Layout with 210 placements (the pinned global column count). (1) Census and guard: committedColumns has exactly 108 columns -- the 210 global columns minus the 39 q_keccak slot columns and the 63 KECCAK virtual columns -- and their colKey kappa sources are exactly [0,0,0,0,1,2] (memory limbs and final counts, bytecode final counts, q_keccak) followed by runs of 15, 15, 8, 15, 14 and 35 columns of keys 4, 5, 6, 7, 8 and 9 (the six tables, the KECCAK run being its four committed head columns and 31 count columns after the slot and virtual columns are filtered out), so there are exactly 9 kappa-source groups. The hint entry always has length at least 9, and its length is exactly 9 iff the run-head group ids of the committed columns in stack order (mergeSort by placement index) are Nodup, i.e. no group repeats in the hint. (2) Interval frontier: that Nodup condition holds iff every group is an interval in stack order -- whenever two stack positions carry the same group id, every position between them carries it too.",
+  "novelty": "Rechecked 2026-12-20 on MuncleUscles/verified-ethereum: GitHub issues search 'colGroupOrder' 0 total, and the open+closed PR title corpus (1000 most recent, base research) plus the research/submissions slug corpus (779 slugs) contain no colGroupOrder, col_group_order or committedColumns result; slug 0. Nearest neighbours: merged #3324 (blockGroupOrder three-side guard frontier over bus blocks by logRows sizes; its limitations explicitly name the col_group_order analogue as not reproved), merged layout column census (210 columns, 63 virtual, 39 q_keccak slots, 108 remaining block columns; placement taxonomy only, no stacking order or group guard), and the placements aligned-partition result (stack regions aligned and non-aliasing; no group order). Differentiator: this is the committed-column analogue itself -- the exact 108-column / 9-group kappa census after the q_keccak-slot and virtual filter, and the exact guard that the col_group_order entry names each of the 9 groups once iff no group repeats in placement-index stack order, iff every group is a stack interval -- which no neighbour states.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3324",
+      "relationship": "Merged blockGroupOrder guard frontier; limitation verbatim names the col_group_order analogue as not reproved."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Guest/Prover.lean",
+      "relationship": "Pinned colGroupOrder/committedColumns/colKey/runGroups/runHeads definitions imported; doc verbatim quoted."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Verifier/Layout.lean",
+      "relationship": "Pinned Layout/placement/keccakSlot/keccakVirtualColumns definitions behind the 210/108 census."
+    }
+  ],
+  "research_direction": "leanVM guest hints: exact colGroupOrder guard frontier for committed columns in stack order",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Wave 2 Spec hunt 2026-12-20 for a different-family ve stock (queue ve #3434 keccakPlaceLimb, #3435 keyStream, #3437 deferredBytes, #3595 lxQ, #3598 keccakLimbTerms). Merged #3324's limitations explicitly state the col_group_order analogue is not reproved; GitHub issues search 'colGroupOrder' returned 0 and the PR title / submission slug corpora contain no such result. Python model of committedColumns/colKey/runGroups/runHeads: 24,170 checks, 0 bad (census 108, key runs 4/1/1/15/15/8/15/14/35, 9 groups, guard length=9 iff Nodup iff interval over 4,000 random stack orders, 500 group-block orders, all 108x108 single swaps). Novelty rechecked 2026-12-20.",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit 1dc254984ed1ec6e8256bced8fe210871df777e2; formal/Spec/Guest/Prover.lean and formal/Spec/Verifier/Layout.lean read directly 2026-12-20.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Guest/Prover.lean",
+        "relationship": "Pinned Lean definitions the theorem is stated and proved over; doc verbatim quoted in the claim.",
+        "title": "leanVM Spec.Guest.Prover, pinned Wave 2"
+      },
+      {
+        "authors": [
+          "busrolana1212"
+        ],
+        "priority_evidence": "Merged PR #3324 on verified-ethereum, submission limitations read live 2026-12-20.",
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3324",
+        "relationship": "Nearest neighbour; its limitation verbatim names the col_group_order analogue as not reproved.",
+        "title": "leanVM blockGroupOrder exact guard frontier (merged #3324)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-colgrouporder-guard-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-colgrouporder-guard-frontier.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean by Gap Hunter (Muse Spark agent) for Lana (busrolana1212); I characterized colGroupOrder as an exact guard frontier: at 210 placements the committed columns are exactly 108 with colKey runs [0,0,0,0,1,2] then 15/15/8/15/14/35 of keys 4-9, exactly 9 kappa-source groups; the hint entry length is at least 9 and exactly 9 iff no group repeats among the run-head ids in placement-index stack order, iff every group is an interval in stack order. Verified in Python (24,170 checks, 0 bad), Lean against the pinned Spec oleans, axioms checked, constant audit clean. Pinned definitions are leanEthereum's; no credited dependency reused.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope. (1) The theorem quantifies over every Layout value with 210 placements, not only layouts reachable from buildLayout/announcedLayoutAndRate; it characterizes exactly when the col_group_order hint repeats a group, but neither proves reachable layouts always satisfy the interval condition nor exhibits a reachable layout violating it -- no upstream defect is claimed. (2) Duplicate-freedom is stated for the group ids before the count map (g^id in the entry); it does not address collisions of count values for ids differing by the order of g. (3) It does not reprove the blockGroupOrder three-side guard of merged #3324 or the placement partition itself."
+}
