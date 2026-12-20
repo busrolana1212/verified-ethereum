@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM prodRound exact fiber census: every coefficient triple preimage counted by root number of sX^2+tX+w+s+t (formal)",
+  "claim": "Exact fiber census for pinned LeanVM.Prover.prodRound (Spec.Prover.Mle, leanVM@1dc254984ed1). Merged #3532 states verbatim in its limitations: \"Dependence layer only: this does not evaluate the round polynomial at a challenge (the credited fold-consistency identity), does not run the sumcheckBy script that sends these coefficients, and does not bound the number of distinct round polynomials. Sharpness is position-by-position existence of separating tables, not a fiber census of prodRound.\" This closes the last sentence. ProdRoundFiber.result is one baseline-only equality: for every window n>=2 pairs and every target coefficient triple [s,t,w] over E (cardinality q=2^192), the number of table pairs (Fin(2n)->E)^2 with prodRound (Array.ofFn a, Array.ofFn b)=[s,t,w] is exactly (q^n-1)(q^n-q)q^(2n-3)+(q^n-1)q^(2n-2)([s=0]+R)+[s=t=w+s+t=0]q^(2n), where R=#{lambda in E : s lambda^2+t lambda+(w+s+t)=0}. Mechanism: write even/odd parts x,y,p,q; coefficients are dot x p=s, dot x q+dot y p=t, and dot y q=w+s+t in characteristic two. Stratify (x,y) into independent, x=0, y=lambda x, and zero; joint dot fibers are uniform by translation, surjectivity in the independent case comes from a nonzero 2x2 minor, and the dependent stratum is governed exactly by the displayed quadratic root count.",
+  "novelty": "Rechecked live 2026-12-20 on MuncleUscles/verified-ethereum (protocol 6789310b, leanVM@1dc25498): search 'prodRound preimage' 0 PRs; 'prodRound fiber/census' returns only closed #1173 (addCoeffs/sumCoeffs/scaleCoeffs fiber census, not prodRound), #1622 coefficient-list algebra and #1109 lineProd. Nearest neighbours: merged #3532 dependence frontier (which coefficients depend on which positions; limitation verbatim says not a fiber census), open #3481 image classification (which triples occur; window>=2 all occur, no multiplicities), merged fold-consistency identity. Differentiator: exact multiplicity of every prodRound fiber for n>=2, including the exceptional strata and quadratic-root term, which neither dependence nor image results state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3532",
+      "relationship": "Merged prodRound dependence frontier; limitation verbatim explicitly says it is not a fiber census of prodRound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3481",
+      "relationship": "Open prodRound image classification; determines which triples occur, not exact fiber cardinalities."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Prover/Mle.lean",
+      "relationship": "Pinned prodRound/sumCoeffs definitions and field E imported by the bundle."
+    }
+  ],
+  "research_direction": "leanVM prover MLE: exact prodRound fiber census and collision multiplicities",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Target-gede hunt 2026-12-20, different family from queue ve and ve50 colGroupOrder. Merged #3532 limitation verbatim names the missing fiber census. Python brute force: GF(2) n=2,3 all fibers and GF(4) n=2 all 64 targets, bad=0. Novelty and pin rechecked live 2026-12-20.",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit 1dc254984ed1ec6e8256bced8fe210871df777e2; Spec/Prover/Mle.lean read directly.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Prover/Mle.lean",
+        "relationship": "Pinned prodRound definition the theorem is stated over.",
+        "title": "leanVM Spec.Prover.Mle, pinned Wave 2"
+      },
+      {
+        "authors": [
+          "busrolana1212"
+        ],
+        "priority_evidence": "Merged PR #3532 on verified-ethereum; limitations read live 2026-12-20.",
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3532",
+        "relationship": "Nearest neighbour; limitation verbatim names the missing fiber census.",
+        "title": "leanVM prodRound exact dependence frontier (merged #3532)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-prodround-exact-fiber-census.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-prodround-exact-fiber-census.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean by Gap Hunter (Muse Spark agent) for Lana (busrolana1212): exact prodRound fiber census for n>=2, stratifying even/odd table parts by linear dependence, uniform joint-dot fibers, 2x2-minor surjectivity, and the quadratic-root exceptional term. Python brute force GF(2)/GF(4) bad=0; Lean against pinned Spec oleans; axioms and constant audit clean. Pinned definitions are leanEthereum's; no credited dependency reused.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope. (1) Tables are presented as functions Fin(2n)->E via Array.ofFn, exactly the even window n>=2; odd/unequal array lengths and the getD tail behaviour outside the window are not censused. (2) It counts fibers of the coefficient triple only: it does not evaluate the round polynomial at a challenge, run sumcheckBy, or bound soundness error. (3) The root term R is left as a finite-field root count, not split into discriminant cases."
+}
