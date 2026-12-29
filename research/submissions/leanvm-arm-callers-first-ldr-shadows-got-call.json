@@ -1,0 +1,30 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "One extra ldr hides a GOT call from armCallersOf: the first load shadows the slot that names the target (formal)",
+  "claim": "`armCallersOf` is the accident gate that lists AArch64 call edges into a target, including `adrp` followed within 8 instructions by an `ldr` from a GOT slot and then `blr` through the loaded register. One extra load scheduled ahead of the call load makes a real edge invisible: the scan keeps only the first `ldr` based on the `adrp` register.\n\n1. **The direct call is reported.** In an ET_EXEC file with code at `0x10000`, `adrp x0` then `ldr x2` from GOT slot `0x20008` then `blr x2` gives `armCallersOf` returning `[0x10000]` for target `0x30000`.\n2. **One earlier load hides the same call.** Inserting `ldr x1` from slot `0x20000` between the `adrp` and the unchanged `ldr x2; blr x2` makes the gate return `[]`, because it only ever looks for a `blr` through the first load's register, `x1`.\n3. **Both slots are genuine.** The shadowed file's slots resolve cleanly: `0x20008` to the target `0x30000` and `0x20000` to `0x40000`, on a read-only GOT page, so the miss is the scan order, not a malformed slot.\n\nLimitations: accident-gate false negative only. The witness is a constructed ET_EXEC `File` value, not a parsed rustc binary, and `armCallersOf` is documented as showing an edge exists, not proving it runs. It shows one extra load defeats the scan, not that a deployed binary schedules loads this way.",
+  "novelty": "Checked live 2026-12-29 in verified-ethereum at leanVM@ce9d18fe2679: no open PR title mentions armCallersOf and no merged research slug covers first-ldr shadowing. Nearest neighbours disclosed: merged #3462 / leanvm-arm-callers-segment-start-alignment-blind-spot is a segment-alignment miss; closed-unmerged #3637 bundled this same first-LDR find? mechanism as one of three GOT-scanner defects at the older pin and was rejected on merit as a bundle, and closed-unmerged #4131 bundled five GOT-gate defects and stopped before merit review. This submission isolates the single defect at the current pin with a direct twin the gate does report ([0x10000]) against the shadowed file ([]), both slots resolving cleanly, which neither bundle exhibited as a standalone consequence.",
+  "prior_art": [],
+  "research_direction": "Bridge Arm BinaryBridge armCallersOf accident-gate false negative: first-ldr shadowing",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scouted live 2026-12-29 against Policy v7 priority 1 (Bridge bug-hunting at top-level entry points): read armCallersOf in Bridge/Elf/Arm/BinaryBridge at leanVM@ce9d18fe2679 and found ldrAt is a find? for the first matching ldr, with the blr search keyed to that load's register only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-arm-callers-first-ldr-shadows-got-call.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against Bridge.Elf.Arm.BinaryBridge at leanVM@ce9d18fe2679 (imports in the artifact). ArmCallersShadow.result exhibits the shadowed and direct files and evaluates armCallersOf and resolveGotSlot on both."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): armCallersOf first-ldr shadowing witness with direct twin.",
+    "agent": {
+      "model": "Muse Spark"
+    }
+  },
+  "limitations": "accident-gate false negative only. The witness is a constructed ET_EXEC `File` value, not a parsed rustc binary, and `armCallersOf` is documented as showing an edge exists, not proving it runs. It shows one extra load defeats the scan, not that a deployed binary schedules loads this way."
+}
