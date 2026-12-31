@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "One leanPCS query's pushes group into exactly its two to four guest streams: owners only on a level tie, siblings only on a hashed path (formal)",
+  "claim": "The guest groups hint pushes by stream name (`LeanVM.Guest.Prover.group`), and one opened leanPCS query pushes through `leanPcsQueryPushes`. Grouping that one query's pushes is exact: two streams always, a third exactly on a level tie, a fourth exactly when the tie hashes part of the carried path.\n\n1. **Two streams always, entries exact.** For every walked count, positions, place and opened query, the grouped streams begin with `merkle_slots` holding the single entry `[count index, count tie.code]` and `lean_pcs_rows` holding the single entry `leafCells leaf`, in that order.\n2. **Owners and siblings appear exactly when they should.** A `lean_pcs_owners` stream follows if and only if the query's tie is a `level` tie, holding the single owner entry for the level where its hashes stop; a `lean_pcs_siblings` stream follows if and only if the hashed part of the carried path is nonempty, holding one sibling-cells entry per such sibling, in path order. No other stream appears.\n3. **Both extremes occur.** At walked 6, positions [0, 2], place 1 the grouped names are exactly the four streams above; at positions [0, 0], place 1 (a `same` tie) they are exactly `merkle_slots` and `lean_pcs_rows`.\n\nLimitations: one query's pushes grouped in isolation. It does not state the stream order when a whole level's or statement's pushes group together (there a sibling stream can precede the owners stream), that positions are a level's ascending query positions, or that the guest program reads these streams correctly; those are `leanPcsLevelHints`, the opened-queries order and the guest stream assembly.",
+  "novelty": "Checked live 2026-12-31 in verified-ethereum at leanVM@10faa2fcad8f: title scan of all 6,629 pull requests (open, merged and closed-unmerged) finds no leanPcsQueryPushes or leanPcsLevelHints title and one stream-names title, merged #6586, which states only the name sequence of one query's pushes, not the grouped streams or their entries. Nearest neighbours disclosed: merged #6586 (query push stream names and counts), open #6647 (one level's hint stream names and counts, grouped streams and cell values left open in its limitations), open #6591 (child slot pushes group into three streams) and open #6620 (leanXMSS signature hints group into ten streams), the latter two different push families, and closed-unmerged #4881 (group of listPushes) and #6422 (leanPCS guest hints acceptance frontier), neither stating this grouping. This submission closes the grouped-streams and cell-values clauses #6586's limitations leave open, for one query.",
+  "prior_art": [
+    {
+      "reference": "Merged leanPCS query pushes stream names (PR #6586)",
+      "relationship": "States the stream-name sequence and sibling count of leanPcsQueryPushes; its limitations leave the entries' cell values and the grouped streams unstated, which this proves."
+    },
+    {
+      "reference": "Open guest leanPCS level hints stream names (PR #6647)",
+      "relationship": "States one level's push stream names and counts; its limitations leave cell values and grouped streams unstated. This proves the grouped streams and entries for one query."
+    },
+    {
+      "reference": "Open guest child slot pushes grouping (PR #6591)",
+      "relationship": "Groups childSlotPushes into three streams; a different push family, no leanPCS query, tie or sibling entries."
+    },
+    {
+      "reference": "Open guest leanXMSS signature hints grouping (PR #6620)",
+      "relationship": "Groups xmssHints into ten streams; a different push family, no leanPCS query, tie or sibling entries."
+    },
+    {
+      "reference": "Closed guest claim-list streams (PR #4881)",
+      "relationship": "Groups listPushes into signers_split and item streams; no leanPCS query pushes."
+    }
+  ],
+  "research_direction": "Guest leanPCS query pushes grouped streams owners siblings tie",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scouted live 2026-12-31 after merged #6586 stated one query's stream names with limitations leaving cell values and grouped streams open: read Spec/Guest/Prover.lean at leanVM@10faa2fcad8f (group, leanPcsQueryPushes, leanPcsTieAt, LeanPcsTie.code/hashed, leanPcsOwnerAt, leafCells, leanPcsSiblingCells) and proved the exact grouped stream list. Novelty by full title scan of 6,629 PRs including closed-unmerged plus nearest-neighbour bodies read; import Spec.Guest.Prover has merged precedent #6586 and #6549 in this pin era."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-query-pushes-grouped-streams.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against Spec.Guest.Prover at leanVM@10faa2fcad8f (the artifact's only import). Contribution.result proves the exact grouped stream list for every query, with four-stream and two-stream witnesses."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact grouped guest streams of one leanPCS query's pushes, owners and siblings presence exact.",
+    "agent": {
+      "model": "Muse Spark"
+    }
+  },
+  "limitations": "one query's pushes grouped in isolation: it does not state the stream order when a whole level's or statement's pushes group together, that positions are a level's ascending query positions, or that the guest program reads these streams correctly; those are leanPcsLevelHints, the opened-queries order and the guest stream assembly."
+}
