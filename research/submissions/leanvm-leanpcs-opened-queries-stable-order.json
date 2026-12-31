@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Guest leanPCS opened queries walk in stable position order: equal positions keep index order, every opening once, position counts exact",
+  "claim": "For every list of openings at leanVM 10faa2fc, with no hypotheses, LeanVM.Guest.Prover.leanPcsOpenedQueries returns a permutation of the indexed openings with the same length; earlier entries sit at strictly smaller leaf positions or at the same position with a strictly smaller original index; the positions are nondecreasing; and every position occurs exactly as often as among the openings. leanPcsLevelHints walks a level's queries in this order and the tie and owner recursions read the positions as ascending with a position's queries in index order, so this is the walk contract those recursions assume. The pinned sort compares positions only, so equal positions keeping index order is the stability half, proved by induction over the merge and the split rather than read off the comparator.",
+  "novelty": "First law for leanPcsOpenedQueries: searching verified-ethereum for the identifier returns no pull request, and the neighbouring guest leanPCS work states stream names per query (#6586), owner and tie classification and cap pushes, none of which states the order the level walk visits queries in. The proof crosses the pinned sort with a merge-stability induction: a merge of two lex-ordered halves whose indices all precede the other half's is lex-ordered, and the split preserves that index separation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6586",
+      "relationship": "Stream names and counts of one query's pushes; its limitations state it does not state that positions are the level's ascending query positions, which is the order law proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6439",
+      "relationship": "Merged import precedent for Spec.Guest.Prover at leanVM@10faa2fc; claim-hints truncation bound, a different function and axis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6412",
+      "relationship": "Closed owner/tie frontier over leanPcsOwnerAt and leanPcsTieOf; it classifies ties over an assumed ascending position list and does not state the opened-queries order."
+    }
+  ],
+  "research_direction": "Guest leanPCS level walk order: leanPcsOpenedQueries stable position order feeding leanPcsLevelHints, leanPcsTieAt and leanPcsOwnerAt",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+        "title": "Spec/Guest/Prover.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned leanPcsOpenedQueries, leanPcsLevelHints, leanPcsTieAt and leanPcsOwnerAt anchored in the root statement; the docstring states the stable-sort contract formalized here."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-opened-queries-stable-order.json",
+    "reproduce": "pnp check research/submissions/leanvm-leanpcs-opened-queries-stable-order.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (single import Spec.Guest.Prover) against a verbatim pinned-declaration stub of LeanPcs.Opening and leanPcsOpenedQueries, source 7519 bytes, canonical pp.all statement about 2.4 KB, axioms propext and Quot.sound only, no sorry, triviality 0/5, constants audit external 43 with no private, match, splitter or equation names."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: stable position order of the guest leanPCS opened-queries walk, with permutation, length, lex order, nondecreasing positions and exact position counts; merge-stability induction over the pinned sort."
+  },
+  "limitations": "Order law for the level walk only: it does not state the pushes each query emits, the tie or owner values, or that grouped streams match the guest program's reads. Openings are arbitrary, so no claim that positions come from a valid proof or a single tree depth."
+}
