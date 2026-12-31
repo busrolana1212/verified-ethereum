@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Verify rustc x86-64 memcpy at maximal partial overlap: src = dst + 1 still delivers the snapshot postcondition",
+  "claim": "NativeRustcX64.ShiftRun.Memcpy.maximalOverlap proves a Spec contract for every Host containing the ingested x86-64 memcpy. Assume StackOk m 0, RSI = RDI + 1, one mapped nonwrapping range of RDX + 1 bytes at RDI, and the RDX destination bytes apart from the return slot. Execution returns with MemcpyPost: RAX = RDI, the destination bytes are the original source bytes, every byte outside the destination is unchanged, and callee-saved registers are kept. All but one source byte lie inside the destination, so the disjoint Apart premise of MemcpyPre fails whenever the length is at least 2, and this is the partial-overlap case the identical-pointer contract excludes.",
+  "novelty": "The identical-pointer proof #6588 closes RSI = RDI with an invariant that memory is wholly unchanged, because each iteration writes back the value it just read; its limitations explicitly exclude partial overlap. At RSI = RDI + 1 that invariant is false: written bytes differ from the original destination bytes, and source bytes still to be read sit one byte ahead of the write pointer. The new proof puts both pointers in one symbolic region with the source at offset 1 and carries a copied-prefix/fresh-suffix invariant: the first i destination bytes hold the original source bytes, destination bytes from i on through the last source byte are still original, and everything outside the destination range is original. Each word or byte step reads from the fresh suffix and advances the prefix, in both the word loop and the byte loop, for every length.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6588",
+      "relationship": "Identical-pointer contract, merged and credited 475. Its limitations exclude partial overlap, which is the case proved here; its unchanged-memory invariant does not survive the shift, so the loop invariant is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5996",
+      "relationship": "Disjoint two-region proof of the Spec contract under Apart; at src = dst + 1 and length at least 2 the Apart premise fails, so it does not apply."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3666",
+      "relationship": "Exact Apart frontier: self-Apart iff length zero and disjoint iff Apart or empty; it characterizes the separation premise this case violates, without an execution contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6370",
+      "relationship": "Arm memcpy/memset step counts with overlap, without the x64 memory postcondition."
+    }
+  ],
+  "research_direction": "Functional conformance of the pinned execution and prover stack. Partial-overlap frontier of the x64 memcpy contract excluded by the identical-pointer result.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/Spec/Mem.lean#L37-L49",
+        "title": "Bridge/Elf/X64/Spec/Mem.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned MemcpyPre/MemcpyPost and Apart; the postcondition proved here at maximal overlap, where the precondition's separation fails."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/Basic.lean#L31-L40",
+        "title": "Bridge/Elf/X64/Basic.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned Spec return condition used in the root statement."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-memcpy-maximal-overlap.json",
+    "reproduce": "pnp check research/submissions/x64-memcpy-maximal-overlap.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (the five imports of #6588) against the verbatim pinned closure leanVM@10faa2fc plus Kraken@6930e39c, source 31292 bytes, pp.all statement about 3.4 KB, axioms propext, Classical.choice and Quot.sound only, no sorry, triviality probes simp/decide/grind/omega/rfl 0/5, constants audit external 209 with no private, match, splitter or equation names, dependencies empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: maximal partial-overlap x64 memcpy contract with copied-prefix/fresh-suffix loop invariant over one symbolic region, source at offset 1."
+  },
+  "limitations": "One fixed shift only: src = dst + 1, the maximal overlap, with the destination apart from the return slot; other offsets, dst above src (the smearing direction), and a destination covering the return slot are not covered. The claim concerns the ingested x86-64 assembly, not source-language semantics."
+}
