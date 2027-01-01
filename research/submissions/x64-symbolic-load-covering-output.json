@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Preserve x64 symbolic loads under covering-output agreement — strictly weaker than first-write agreement, and byte agreement alone is not enough",
+  "claim": "For positive-width x64 symbolic write histories, agreement of the covering output at every region, offset and positive width is sufficient to preserve the exact Option Sym of SState.loadAt at every address and positive read width, in every common state with positive-width known entries and after any shared positive-width prefix. The covering output of a query is some (mkBytes w.v (o - w.off) n) when the firstOverlap winner w covers the whole request, and none when the winner is partial or absent. This premise is strictly weaker than the first-write agreement of #6757: blockers at offsets 2 and 1 mask every query that could tell a width-2 from a width-3 write at offset 0, so covering outputs agree everywhere while the first write at byte 0 differs. Byte agreement alone is not enough: a width-2 write and the same write shadowed by its width-1 prefix give identical byteSym everywhere but different loadSym expressions at width 2. Covering-output agreement is also not necessary: one width-2 literal write 513 and its two byte writes 2 and 1 preserve every loadAt by literal folding, although their covering outputs at (0,0,2) differ. The obstacle is that none conflates a partial winner with no winner, and loadSym returns .load in one case and an assembly in the other; width-one queries, where every winner covers, force the same winner existence and the same bytes, which also controls the indexed clear test and every slot.",
+  "novelty": "PR #6757 proved loadAt preservation when the full first write at every byte agrees, and stated the premise is sufficient, not necessary, permitting a rewrite only when the full byte owners agree. This closes that premise frontier from both sides: covering-output agreement is a strictly weaker sufficient premise, with an explicit masked-width witness separating it from first-write agreement; the naive byte-expression premise below it fails by an explicit shadowing counterexample; and covering-output agreement itself is not necessary, by literal folding. A whole-track title scan of all 6769 pull requests (open, merged and closed-unmerged) found no covering-output premise; the nearest neighbours are #6757 itself, #6120 (range-winner preservation under thinning), #6522 (Boolean read admission) and the closed-unmerged #4753 (findWrite/firstOverlap decomposition frontier), none of which states a weaker load-preservation premise or its separating witnesses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6757",
+      "relationship": "Merged parent: loadAt preservation under full first-write agreement at every byte, stated sufficient not necessary. This weakens its premise to covering-output agreement and separates both neighbouring premises. Import precedent for Elf.X64.Sym.Exec at the current pin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6120",
+      "relationship": "Preserves every range winner under thinning; here partial winners may differ and only their covering output must agree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6522",
+      "relationship": "Boolean read admission over two store batches; admission alone does not identify the returned expression or its premise frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4753",
+      "relationship": "Closed-unmerged decomposition frontier for findWrite/firstOverlap; no load-preservation premise, separating witness or loadAt conclusion."
+    }
+  ],
+  "research_direction": "Exact symbolic load expression reuse under the weakest covering-output premise, with separating witnesses on both sides",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/X64/Sym/Exec.lean#L423-L568",
+        "title": "Elf/X64/Sym/Exec.lean firstOverlap, byteSym, assemble, loadSym, slotLoad, loadOne and loadAt",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned symbolic executor load decisions every component of the statement goes through.",
+        "priority_evidence": "Upstream file at immutable Git revision 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6757",
+        "title": "Preserve x64 symbolic loads when the first write at every byte agrees",
+        "authors": [
+          "helvb"
+        ],
+        "relationship": "Merged parent whose sufficient-not-necessary first-write premise this weakens and separates.",
+        "priority_evidence": "Merged pull request 6757 in MuncleUscles/verified-ethereum."
+      }
+    ],
+    "discovery_basis": "Scanned all 6769 public verified-ethereum pull request titles and head branches, open, merged and closed-unmerged, for covering, firstOverlap, symbolic load, byte-owner, pointwise, loadAt, loadSym, premise, weaker and first-write terms; read the nearest neighbours #6757, #6120, #6522 and #4753. Search API returned 422 with this credential, so the scan used the paginated pull list. Not exhaustive of late changes or private claims."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-symbolic-load-covering-output.json",
+    "reproduce": "pnp check research/submissions/x64-symbolic-load-covering-output.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (single import Elf.X64.Sym.Exec) against the verbatim pinned Exec module (sha256 matched upstream leanVM@10faa2fc), source 26435 bytes, canonical pp.all statement 24884 bytes including the axioms line (under the 32768 cap), axioms propext, Classical.choice and Quot.sound only, no sorry, triviality simp/decide/grind/omega/rfl/simp_all 0/6 on the root statement, constants audit external 83 with no foreign private, match, splitter or equation names and no candidate definitions in the statement, dependencies empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: covering-output premise for x64 symbolic load preservation, masked-width strictly-weaker witness, byte-agreement counterexample, and literal-folding non-necessity witness."
+  },
+  "limitations": "Positive write widths and positive read width only; exact returned syntax, not numeric equivalence. Covering-output agreement is sufficient and strictly weaker than first-write agreement, but not necessary, as the literal-folding component shows. No whole-program, unordered-store, zero-width, performance or defect claim."
+}
