@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Accepted leanPCS Merkle openings are unique under hash injectivity, with equal byte consumption and a collision witness (formal)",
+  "claim": "Contribution.result has two components over pinned Spec.Schemes.LeanPcsVerifier. (1) For every pi : KeccakState -> KeccakState, root, height, width, row, positions, proof bytes b1 b2, openings o1 o2 and unread bytes r1 r2, if (fun p => hashPairWith (M:=Id) pi p.1 p.2) is injective and hashLeafWith (M:=Id) pi is injective, and LeanPcs.openWith (M:=Id) pi root height width row positions b1 = some (o1,r1) and the same with b2 = some (o2,r2), then o1 = o2 and there is c with b1.length = r1.length + c and b2.length = r2.length + c. (2) Necessity: there exist pi, root, height, width, row, positions, b1, b2, o1, o2, r1, r2 with o1 != o2 and both openWith acceptances holding; concretely the constant-zero permutation, zero root, height 0, width=row=1, positions=[0], leaves [K.ofLane 1] and [0]. Root statement references only pinned declarations; helpers are proof-only. Lean 4.36.0, no sorry.",
+  "novelty": "Checked 2027-01-02 on MuncleUscles/verified-ethereum whole track: 'openWith uniqueness' returns only open #6920 (unique wire decomposition of adaptive verification), merged #3989 (nonempty requests determine at most one root: the dual direction, openings fixed and root unique) and #4668 (costs); 'hashLeafWith injective' returns 0; 'Merkle opening determined' returns only closed-unmerged #6580/#6649 (within-batch opening shape: one opening per position, path length, padded leaves; no cross-proof uniqueness, no injectivity hypothesis, no necessity witness); 'opening collision' nearest are closed-unmerged #5103 (HashSig climb injectivity, different scheme) and #3208 (VCVio abstract Merkle collision extraction, different model). Merged #6962 (+475) proves commitment-time replay and states verbatim 'Earlier openings need not be unique'; merged #6922 (+475) bounds collision probability for the ideal permutation but proves no deterministic uniqueness of accepted batches. This closes that limitation clause: backwards determination through pairUp/climbLevels under pair+leaf injectivity, equal byte consumption, and a constant-permutation witness showing injectivity cannot be dropped in general. Slug leanpcs-openwith-opening-uniqueness-injectivity is absent from the research tree (404, rechecked 2027-01-02). Import precedent in the same track under the current pin era: #6962 merged importing Spec.Schemes.LeanPcsVerifier; Mathlib.Tactic merged e.g. #6942. No code was copied from any unmerged PR.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6962",
+      "relationship": "Commitment-time replay of leanPCS SHAKE256-320 Merkle batches, merged and credited 475. Its limitation states earlier openings need not be unique; this proves uniqueness exactly under hash injectivity, with a necessity witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6922",
+      "relationship": "Multiblock SHAKE256-320 binding probability bound, merged and credited 475. Probabilistic injectivity for the ideal permutation; this is the deterministic uniqueness consequence for accepted batches under an injectivity hypothesis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3989",
+      "relationship": "Nonempty openWith requests determine at most one accepting root, merged. Dual direction: root uniqueness given openings, not opening uniqueness given root."
+    },
+    {
+      "reference": "leanEthereum/leanVM@10faa2fc Spec/Schemes/LeanPcsVerifier.lean (LeanPcs.openWith, climbLevels, pairUp, hashLeafWith, hashPairWith)",
+      "relationship": "The pinned leanPCS opening reader whose accepted batches are proved unique under injectivity."
+    }
+  ],
+  "research_direction": "leanPCS Merkle opening frontier: deterministic uniqueness of accepted batches under hash injectivity, closing the replay limitation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6962",
+        "title": "Commitment-time replay of leanPCS SHAKE256-320 Merkle batches under adaptive two-way permutation queries",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Parent whose limitation names non-uniqueness of earlier openings verbatim; this closes that clause.",
+        "priority_evidence": "Merged pull request in the track ledger, credited 475."
+      }
+    ],
+    "discovery_basis": "Limitation-first scout of fresh ve merges #6962/#6930/#6953/#6922/#6910/#6927 on 2027-01-02: #6962's limitation 'Earlier openings need not be unique' is a verbatim open clause; whole-track novelty search showed no merged cross-proof opening uniqueness under injectivity, and backwards determination through the pruned pairing is the new obstacle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-openwith-opening-uniqueness-injectivity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanpcs-openwith-opening-uniqueness-injectivity.json; locally the exact isolated bundle (imports Spec.Schemes.LeanPcsVerifier, Mathlib.Tactic) compiles clean with Lean 4.36.0 -DwarningAsError=true against the pinned Spec chain, no sorry, axioms propext/Quot.sound only, canonical s-expr render of the root type 4596 bytes (<32768, margin 28172), statement constants 28 all pinned/core with no candidate-defined declaration in the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: backwards determination of accepted leanPCS openWith batches through pairUp/climbLevels under pair and leaf hash injectivity, equal byte consumption, and constant-permutation necessity witness. AI-assisted formalization, disclosed here."
+  },
+  "limitations": "Deterministic Id permutation only; injectivity is assumed, not proved for concrete Keccak or the ideal permutation, and no probability bound, knowledge extraction or full WHIR soundness is claimed. Unread bytes need not agree, only their consumed count."
+}
